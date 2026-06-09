@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumah Quran - Pendaftaran & Manajemen</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="index.html">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #0a1a12;
+            --bg-secondary: #0f2419;
+            --card: #122b1e;
+            --card-hover: #173625;
+            --border: #1e4d34;
+            --fg: #e8f5ec;
+            --fg-muted: #7faa90;
+            --accent: #d4a843;
+            --accent-glow: rgba(212, 168, 67, 0.3);
+            --emerald: #2ecc71;
+            --emerald-dark: #1a7a42;
+            --emerald-deeper: #0d5c2e;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+            --sidebar-w: 270px;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 48px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .islamic-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .islamic-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(212, 168, 67, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatGlow 12s ease-in-out infinite;
+        }
+
+        .islamic-bg::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatGlow 15s ease-in-out infinite reverse;
+        }
+
+        .geo-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: linear-gradient(30deg, var(--accent) 12%, transparent 12.5%, transparent 87%, var(--accent) 87.5%, var(--accent)), linear-gradient(150deg, var(--accent) 12%, transparent 12.5%, transparent 87%, var(--accent) 87.5%, var(--accent)), linear-gradient(30deg, var(--accent) 12%, transparent 12.5%, transparent 87%, var(--accent) 87.5%, var(--accent)), linear-gradient(150deg, var(--accent) 12%, transparent 12.5%, transparent 87%, var(--accent) 87.5%, var(--accent)), linear-gradient(60deg, rgba(212, 168, 67, 0.5) 25%, transparent 25.5%, transparent 75%, rgba(212, 168, 67, 0.5) 75%, rgba(212, 168, 67, 0.5)), linear-gradient(60deg, rgba(212, 168, 67, 0.5) 25%, transparent 25.5%, transparent 75%, rgba(212, 168, 67, 0.5) 75%, rgba(212, 168, 67, 0.5));
+            background-size: 80px 140px;
+            background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+        }
+
+        .particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0;
+            animation: particleFloat linear infinite;
+        }
+
+        @keyframes floatGlow {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(30px, -20px) scale(1.1);
+            }
+        }
+
+        @keyframes particleFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0);
+            }
+
+            10% {
+                opacity: 0.6;
+            }
+
+            90% {
+                opacity: 0.3;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-10vh) scale(1);
+            }
+        }
+
+        /* ===== LANDING / PENDAFTARAN ===== */
+        .landing-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            overflow-y: auto;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .landing-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        .landing-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            background: rgba(10, 26, 18, 0.8);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .landing-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .landing-brand .llogo {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent), #b8912e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Amiri', serif;
+            font-size: 20px;
+            color: var(--bg);
+            font-weight: 700;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .landing-brand h1 {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .landing-brand span {
+            font-size: 10px;
+            color: var(--fg-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: block;
+            margin-top: -2px;
+        }
+
+        .btn-admin-login {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg-muted);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-admin-login:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 80px 24px 40px;
+            position: relative;
+        }
+
+        .hero-bismillah {
+            font-family: 'Amiri', serif;
+            font-size: 36px;
+            color: var(--accent);
+            margin-bottom: 16px;
+            opacity: 0.85;
+        }
+
+        .hero h2 {
+            font-size: clamp(28px, 5vw, 48px);
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .hero h2 .highlight {
+            color: var(--accent);
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: var(--fg-muted);
+            max-width: 600px;
+            margin: 0 auto 32px;
+            line-height: 1.7;
+        }
+
+        /* Keunggulan */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            max-width: 800px;
+            margin: 0 auto 60px;
+            padding: 0 24px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 24px 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: all 0.3s;
+        }
+
+        .feature-item:hover {
+            border-color: var(--emerald-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .feature-item i {
+            font-size: 28px;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .feature-item h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .feature-item p {
+            font-size: 12px;
+            color: var(--fg-muted);
+        }
+
+        /* Form Pendaftaran */
+        .daftar-section {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+        }
+
+        .daftar-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .daftar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            background: linear-gradient(135deg, rgba(212, 168, 67, 0.08), transparent);
+        }
+
+        .daftar-header h3 {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .daftar-header p {
+            font-size: 13px;
+            color: var(--fg-muted);
+            margin-top: 4px;
+        }
+
+        .daftar-body {
+            padding: 28px;
+        }
+
+        .daftar-footer {
+            padding: 16px 28px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 12px;
+            color: var(--fg-muted);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--fg-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--fg);
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            width: 100%;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .form-input.error {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+        }
+
+        .form-error {
+            font-size: 11px;
+            color: var(--danger);
+            display: none;
+        }
+
+        .form-error.show {
+            display: block;
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-hint {
+            font-size: 11px;
+            color: var(--fg-muted);
+            font-style: italic;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #b8912e);
+            color: var(--bg);
+            width: 100%;
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 0 30px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-accent:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--emerald-dark), var(--emerald-deeper));
+            color: var(--fg);
+            border: 1px solid var(--emerald-dark);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg-muted);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--fg-muted);
+            color: var(--fg);
+        }
+
+        .btn-danger {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(231, 76, 60, 0.25);
+        }
+
+        .btn-success {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--emerald);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-success:hover {
+            background: rgba(46, 204, 113, 0.25);
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--fg-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+
+        .btn-icon:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-icon.danger:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Sukses pendaftaran */
+        .daftar-sukses {
+            display: none;
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .daftar-sukses.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sukses-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: rgba(46, 204, 113, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: var(--emerald);
+            animation: scaleIn 0.4s ease 0.2s both;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .sukses-no-reg {
+            font-size: 14px;
+            color: var(--accent);
+            font-weight: 700;
+            margin-top: 12px;
+            padding: 10px 20px;
+            background: rgba(212, 168, 67, 0.1);
+            border: 1px solid rgba(212, 168, 67, 0.2);
+            border-radius: var(--radius-sm);
+            display: inline-block;
+        }
+
+        /* Modal Login Admin */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 600;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--fg-muted);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* ===== ADMIN PANEL (di bawah landing) ===== */
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-w);
+            height: 100vh;
+            background: linear-gradient(180deg, #0d2218 0%, #091a10 100%);
+            border-right: 1px solid var(--border);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px 16px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .sidebar-brand .logo-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 10px;
+            background: linear-gradient(135deg, var(--accent), #b8912e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Amiri', serif;
+            font-size: 24px;
+            color: var(--bg);
+            font-weight: 700;
+            box-shadow: 0 0 30px var(--accent-glow);
+            animation: pulseIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseIcon {
+
+            0%,
+            100% {
+                box-shadow: 0 0 30px var(--accent-glow);
+            }
+
+            50% {
+                box-shadow: 0 0 50px var(--accent-glow), 0 0 80px rgba(212, 168, 67, 0.15);
+            }
+        }
+
+        .sidebar-brand h1 {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .sidebar-brand p {
+            font-size: 10px;
+            color: var(--fg-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 12px 10px;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--fg-muted);
+            padding: 10px 14px 6px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--fg-muted);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
+            position: relative;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--accent);
+            border-radius: 0 4px 4px 0;
+            transform: scaleY(0);
+            transition: transform 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(46, 204, 113, 0.08);
+            color: var(--fg);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(212, 168, 67, 0.15), transparent);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .nav-item.active::before {
+            transform: scaleY(1);
+        }
+
+        .nav-item i {
+            width: 18px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--emerald-dark);
+            color: var(--fg);
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .nav-badge.warn {
+            background: var(--warning);
+            color: var(--bg);
+        }
+
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-footer .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--emerald-dark), var(--emerald-deeper));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--emerald);
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 10px;
+            color: var(--fg-muted);
+        }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            color: var(--fg-muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            color: var(--danger);
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .topbar {
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            background: rgba(10, 26, 18, 0.7);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-left h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .topbar-left p {
+            font-size: 12px;
+            color: var(--fg-muted);
+            margin-top: 2px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--fg-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .topbar-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .hamburger {
+            display: none;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--fg);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .page-content {
+            padding: 24px 28px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeInPage 0.35s ease;
+        }
+
+        @keyframes fadeInPage {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--emerald-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            filter: blur(35px);
+            opacity: 0.15;
+        }
+
+        .stat-card:nth-child(1)::after {
+            background: var(--emerald);
+        }
+
+        .stat-card:nth-child(2)::after {
+            background: var(--accent);
+        }
+
+        .stat-card:nth-child(3)::after {
+            background: var(--info);
+        }
+
+        .stat-card:nth-child(4)::after {
+            background: var(--warning);
+        }
+
+        .stat-card:nth-child(5)::after {
+            background: var(--danger);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--emerald);
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: rgba(212, 168, 67, 0.15);
+            color: var(--accent);
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background: rgba(52, 152, 219, 0.15);
+            color: var(--info);
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            background: rgba(243, 156, 18, 0.15);
+            color: var(--warning);
+        }
+
+        .stat-card:nth-child(5) .stat-icon {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--danger);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--fg-muted);
+            font-weight: 500;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h3 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 22px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--fg-muted);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 12px 14px;
+            font-size: 12px;
+            border-bottom: 1px solid rgba(30, 77, 52, 0.4);
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: rgba(46, 204, 113, 0.04);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--emerald);
+        }
+
+        .badge-gold {
+            background: rgba(212, 168, 67, 0.15);
+            color: var(--accent);
+        }
+
+        .badge-blue {
+            background: rgba(52, 152, 219, 0.15);
+            color: var(--info);
+        }
+
+        .badge-red {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--danger);
+        }
+
+        .badge-orange {
+            background: rgba(243, 156, 18, 0.15);
+            color: var(--warning);
+        }
+
+        .tab-filters {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .tab-filter {
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--fg-muted);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .tab-filter:hover {
+            border-color: var(--emerald-dark);
+            color: var(--fg);
+        }
+
+        .tab-filter.active {
+            background: var(--emerald-dark);
+            border-color: var(--emerald-dark);
+            color: var(--fg);
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: var(--bg);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--emerald-dark), var(--emerald));
+            transition: width 0.6s ease;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 260px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--fg-muted);
+        }
+
+        .empty-state i {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        .jadwal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .jadwal-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            transition: all 0.2s;
+        }
+
+        .jadwal-card:hover {
+            border-color: var(--emerald-dark);
+            transform: translateY(-2px);
+        }
+
+        .jadwal-time {
+            font-size: 11px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .jadwal-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 6px 0 4px;
+        }
+
+        .jadwal-desc {
+            font-size: 11px;
+            color: var(--fg-muted);
+        }
+
+        .jadwal-meta {
+            display: flex;
+            gap: 14px;
+            margin-top: 10px;
+            font-size: 10px;
+            color: var(--fg-muted);
+            flex-wrap: wrap;
+        }
+
+        .jadwal-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .detail-item {
+            padding: 10px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        .detail-item label {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--fg-muted);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .detail-item span {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 700;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 260px;
+            box-shadow: var(--shadow-lg);
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            border: 1px solid;
+        }
+
+        .toast-success {
+            background: rgba(46, 204, 113, 0.12);
+            border-color: rgba(46, 204, 113, 0.3);
+            color: var(--emerald);
+        }
+
+        .toast-error {
+            background: rgba(231, 76, 60, 0.12);
+            border-color: rgba(231, 76, 60, 0.3);
+            color: var(--danger);
+        }
+
+        .toast-info {
+            background: rgba(52, 152, 219, 0.12);
+            border-color: rgba(52, 152, 219, 0.3);
+            color: var(--info);
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+        }
+
+        .bismillah {
+            text-align: center;
+            font-family: 'Amiri', serif;
+            font-size: 24px;
+            color: var(--accent);
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 1024px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .topbar {
+                padding: 14px 18px;
+            }
+
+            .page-content {
+                padding: 18px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 50px 20px 30px;
+            }
+
+            .hero-bismillah {
+                font-size: 28px;
+            }
+
+            .landing-nav {
+                padding: 14px 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--fg-muted);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="islamic-bg"></div>
+    <div class="geo-pattern"></div>
+    <div class="particles" id="particles"></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================ -->
+    <!-- LANDING / PENDAFTARAN PUBLIK -->
+    <!-- ============================================================ -->
+    <div class="landing-screen" id="landingScreen">
+        <nav class="landing-nav">
+            <div class="landing-brand">
+                <div class="llogo">ق</div>
+                <div>
+                    <h1>Rumah Quran</h1><span>Management System</span>
+                </div>
+            </div>
+            <button class="btn-admin-login" onclick="openModal('modalLogin')"><i class="fas fa-lock"></i> Login
+                Admin</button>
+        </nav>
+
+        <div class="hero">
+            <div class="hero-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+            <h2>Pendaftaran Santri<br><span class="highlight">Rumah Quran</span></h2>
+            <p>Ayo memulai perjalanan menghafal Al-Quran. Isi formulir di bawah ini untuk mendaftarkan putra/putri Anda
+                ke program Tahfidz dan Tahsin kami.</p>
+        </div>
+
+        <div class="features">
+            <div class="feature-item"><i class="fas fa-book-quran"></i>
+                <h4>Tahfidz Al-Quran</h4>
+                <p>Program menghafal Al-Quran dengan bimbingan ustadz/ustadzah berpengalaman</p>
+            </div>
+            <div class="feature-item"><i class="fas fa-microphone-alt"></i>
+                <h4>Tahsin & Tajwid</h4>
+                <p>Perbaikan bacaan Al-Quran sesuai kaidah tajwid yang benar</p>
+            </div>
+            <div class="feature-item"><i class="fas fa-users"></i>
+                <h4>Halaqah Rutin</h4>
+                <p>Jadwal halaqah teratur setiap hari dengan sistem murajaah terstruktur</p>
+            </div>
+        </div>
+
+        <!-- FORM PENDAFTARAN -->
+        <div class="daftar-section">
+            <div class="daftar-card">
+                <div class="daftar-header">
+                    <h3><i class="fas fa-pen-fancy" style="color:var(--accent);margin-right:8px;"></i>Formulir
+                        Pendaftaran</h3>
+                    <p>Isi data dengan lengkap dan benar</p>
+                </div>
+
+                <div class="daftar-body" id="daftarForm">
+                    <div
+                        style="background:rgba(212,168,67,0.08);border:1px solid rgba(212,168,67,0.2);border-radius:var(--radius-sm);padding:14px;margin-bottom:20px;font-size:12px;color:var(--accent);display:flex;align-items:center;gap:10px;">
+                        <i class="fas fa-info-circle" style="font-size:16px;"></i>
+                        <span>Data santri yang mendaftar akan melalui proses verifikasi oleh admin. Status pendaftaran
+                            dapat dicek melalui Nomor Pendaftaran.</span>
+                    </div>
+
+                    <h4 style="font-size:13px;font-weight:700;color:var(--emerald);margin-bottom:14px;"><i
+                            class="fas fa-user-graduate" style="margin-right:6px;"></i>Data Calon Santri</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Nama Lengkap *</label>
+                            <input type="text" class="form-input" id="dNama" placeholder="Nama lengkap sesuai akta">
+                            <span class="form-error" id="errNama">Nama wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Jenis Kelamin *</label>
+                            <select class="form-select" id="dJK">
+                                <option value="">-- Pilih --</option>
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                            <span class="form-error" id="errJK">Pilih jenis kelamin</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tempat Lahir *</label>
+                            <input type="text" class="form-input" id="dTempatLahir" placeholder="Kota/Kabupaten">
+                            <span class="form-error" id="errTempat">Tempat lahir wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tanggal Lahir *</label>
+                            <input type="date" class="form-input" id="dTTL">
+                            <span class="form-error" id="errTTL">Tanggal lahir wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Program yang Dipilih *</label>
+                            <select class="form-select" id="dKelas">
+                                <option value="">-- Pilih Program --</option>
+                                <option value="Tahsin Dasar">Tahsin Dasar</option>
+                                <option value="Tahsin Lanjutan">Tahsin Lanjutan</option>
+                                <option value="Tahfidz Juz 30">Tahfidz Juz 30</option>
+                                <option value="Tahfidz Juz 29">Tahfidz Juz 29</option>
+                                <option value="Tahfidz Juz 28">Tahfidz Juz 28</option>
+                                <option value="Tahfidz Juz 1-5">Tahfidz Juz 1-5</option>
+                            </select>
+                            <span class="form-error" id="errKelas">Pilih program</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pengalaman Mengaji</label>
+                            <select class="form-select" id="dPengalaman">
+                                <option value="Belum bisa membaca">Belum bisa membaca</option>
+                                <option value="Iqro / Jilid">Iqro / Jilid</option>
+                                <option value="Al-Quran lancar">Al-Quran lancar</option>
+                                <option value="Sudah ada hafalan">Sudah ada hafalan</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h4 style="font-size:13px;font-weight:700;color:var(--accent);margin:24px 0 14px;"><i
+                            class="fas fa-user-shield" style="margin-right:6px;"></i>Data Orang Tua / Wali</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Nama Ayah *</label>
+                            <input type="text" class="form-input" id="dAyah" placeholder="Nama lengkap ayah">
+                            <span class="form-error" id="errAyah">Nama ayah wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nama Ibu *</label>
+                            <input type="text" class="form-input" id="dIbu" placeholder="Nama lengkap ibu">
+                            <span class="form-error" id="errIbu">Nama ibu wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">No. HP / WhatsApp *</label>
+                            <input type="text" class="form-input" id="dHP" placeholder="08xxxxxxxxxx">
+                            <span class="form-error" id="errHP">No. HP wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pekerjaan Orang Tua</label>
+                            <input type="text" class="form-input" id="dPekerjaan" placeholder="Pekerjaan">
+                        </div>
+                        <div class="form-group full">
+                            <label class="form-label">Alamat Lengkap *</label>
+                            <textarea class="form-textarea" id="dAlamat"
+                                placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota"></textarea>
+                            <span class="form-error" id="errAlamat">Alamat wajib diisi</span>
+                        </div>
+                    </div>
+
+                    <h4 style="font-size:13px;font-weight:700;color:var(--info);margin:24px 0 14px;"><i
+                            class="fas fa-clipboard-list" style="margin-right:6px;"></i>Informasi Tambahan</h4>
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label class="form-label">Catatan Kesehatan / Alergi</label>
+                            <input type="text" class="form-input" id="dKesehatan"
+                                placeholder="Jika ada, sebutkan. Kosongkan jika tidak ada.">
+                        </div>
+                        <div class="form-group full">
+                            <label class="form-label">Motivasi / Harapan</label>
+                            <textarea class="form-textarea" id="dMotivasi"
+                                placeholder="Apa harapan orang tua/wali setelah anak mengikuti program ini?"
+                                style="min-height:60px;"></textarea>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-accent" style="margin-top:24px;" id="btnDaftar"
+                        onclick="submitPendaftaran()">
+                        <i class="fas fa-paper-plane"></i> Kirim Pendaftaran
+                    </button>
+                </div>
+
+                <!-- SUKSES -->
+                <div class="daftar-sukses" id="daftarSukses">
+                    <div class="sukses-icon"><i class="fas fa-check"></i></div>
+                    <h3 style="font-size:20px;font-weight:800;margin-bottom:8px;">Pendaftaran Berhasil Dikirim</h3>
+                    <p style="color:var(--fg-muted);font-size:14px;max-width:400px;margin:0 auto;">Data pendaftaran
+                        telah diterima dan akan melalui proses verifikasi oleh admin. Simpan nomor pendaftaran berikut:
+                    </p>
+                    <div class="sukses-no-reg" id="noRegistrasi">RQ-REG-001</div>
+                    <p style="color:var(--fg-muted);font-size:12px;margin-top:16px;">Admin akan menghubungi melalui
+                        nomor WhatsApp yang terdaftar.</p>
+                    <button class="btn btn-ghost" style="margin-top:20px;" onclick="resetDaftarForm()"><i
+                            class="fas fa-plus"></i> Daftarkan Santri Lain</button>
+                </div>
+
+                <div class="daftar-footer">
+                    <i class="fas fa-shield-alt" style="margin-right:4px;"></i> Data Anda aman dan hanya digunakan untuk
+                    keperluan pendaftaran Rumah Quran
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LOGIN ADMIN -->
+    <div class="modal-overlay" id="modalLogin">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-lock" style="color:var(--accent);margin-right:8px;"></i>Login Admin</h3><button
+                    class="modal-close" onclick="closeModal('modalLogin')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align:center;margin-bottom:20px;">
+                    <div
+                        style="width:56px;height:56px;margin:0 auto 12px;background:linear-gradient(135deg,var(--accent),#b8912e);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Amiri',serif;font-size:22px;color:var(--bg);font-weight:700;">
+                        ق</div>
+                    <p style="font-size:12px;color:var(--fg-muted);">Masuk ke panel admin Rumah Quran</p>
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" id="loginUser" placeholder="admin" value="admin">
+                </div>
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPass" placeholder="admin123" value="admin123">
+                </div>
+                <button class="btn btn-accent" onclick="doLogin()" style="width:100%;"><i
+                        class="fas fa-sign-in-alt"></i> Masuk</button>
+                <p style="text-align:center;margin-top:14px;font-size:11px;color:var(--fg-muted);">Default: admin /
+                    admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ADMIN PANEL -->
+    <!-- ============================================================ -->
+    <div class="admin-panel" id="adminPanel">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo-icon">ق</div>
+                <h1>Rumah Quran</h1>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Utama</div>
+                <div class="nav-item active" data-page="dashboard"><i class="fas fa-th-large"></i> Dashboard</div>
+                <div class="nav-label">Manajemen</div>
+                <div class="nav-item" data-page="pendaftaran"><i class="fas fa-clipboard-list"></i> Pendaftaran Baru
+                    <span class="nav-badge warn" id="pendingCount">0</span>
+                </div>
+                <div class="nav-item" data-page="santri"><i class="fas fa-user-graduate"></i> Data Santri <span
+                        class="nav-badge" id="santriCount">0</span></div>
+                <div class="nav-item" data-page="pengajar"><i class="fas fa-chalkboard-teacher"></i> Data Pengajar</div>
+                <div class="nav-item" data-page="hafalan"><i class="fas fa-book-quran"></i> Tracking Hafalan</div>
+                <div class="nav-item" data-page="jadwal"><i class="fas fa-calendar-alt"></i> Jadwal</div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">U</div>
+                    <div>
+                        <div class="user-name">Ustadz Ahmad</div>
+                        <div class="user-role">Administrator</div>
+                    </div>
+                </div>
+                <button class="btn-logout" title="Logout" onclick="doLogout()"><i
+                        class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <div style="display:flex;align-items:center;gap:14px;">
+                    <button class="hamburger" id="hamburgerBtn"><i class="fas fa-bars"></i></button>
+                    <div class="topbar-left">
+                        <h2 id="pageTitle">Dashboard</h2>
+                        <p id="pageSubtitle">Selamat datang di Admin Panel</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <button class="topbar-btn" title="Kembali ke Pendaftaran" onclick="goToLanding()"><i
+                            class="fas fa-external-link-alt"></i></button>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <!-- DASHBOARD -->
+                <div class="page active" id="page-dashboard">
+                    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+                            <div class="stat-value" id="dashPending">0</div>
+                            <div class="stat-label">Pendaftaran Menunggu</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+                            <div class="stat-value" id="dashSantri">0</div>
+                            <div class="stat-label">Santri Aktif</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                            <div class="stat-value" id="dashPengajar">0</div>
+                            <div class="stat-label">Pengajar</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+                            <div class="stat-value" id="dashHafalan">0</div>
+                            <div class="stat-label">Hafalan Selesai</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-check-double"></i></div>
+                            <div class="stat-value" id="dashTotalDaftar">0</div>
+                            <div class="stat-label">Total Pendaftaran</div>
+                        </div>
+                    </div>
+                    <div class="chart-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Pendaftaran Bulanan</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container"><canvas id="chartBulanan"></canvas></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Distribusi Program</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container"><canvas id="chartProgram"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Pendaftaran Terbaru</h3><button class="btn btn-ghost btn-sm"
+                                onclick="navigateTo('pendaftaran')">Lihat Semua</button>
+                        </div>
+                        <div class="card-body table-wrapper" style="padding:0;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No. Reg</th>
+                                        <th>Nama</th>
+                                        <th>Program</th>
+                                        <th>Tanggal</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashRecentDaftar"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PENDAFTARAN BARU -->
+                <div class="page" id="page-pendaftaran">
+                    <div class="tab-filters">
+                        <button class="tab-filter active" data-filter-d="Menunggu">Menunggu Verifikasi</button>
+                        <button class="tab-filter" data-filter-d="Diterima">Diterima</button>
+                        <button class="tab-filter" data-filter-d="Ditolak">Ditolak</button>
+                        <button class="tab-filter" data-filter-d="semua">Semua</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body table-wrapper" style="padding:0;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No. Reg</th>
+                                        <th>Nama</th>
+                                        <th>Program</th>
+                                        <th>Orang Tua</th>
+                                        <th>HP</th>
+                                        <th>Tanggal</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pendaftaranTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DATA SANTRI -->
+                <div class="page" id="page-santri">
+                    <div class="tab-filters">
+                        <button class="tab-filter active" data-filter-s="semua">Semua</button>
+                        <button class="tab-filter" data-filter-s="Aktif">Aktif</button>
+                        <button class="tab-filter" data-filter-s="Cuti">Cuti</button>
+                        <button class="tab-filter" data-filter-s="Lulus">Lulus</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body table-wrapper" style="padding:0;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama</th>
+                                        <th>NIS</th>
+                                        <th>JK</th>
+                                        <th>Kelas</th>
+                                        <th>Usia</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="santriTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DATA PENGAJAR -->
+                <div class="page" id="page-pengajar">
+                    <div style="margin-bottom:16px;"><button class="btn btn-primary" onclick="openPengajarModal()"><i
+                                class="fas fa-plus"></i> Tambah Pengajar</button></div>
+                    <div class="card">
+                        <div class="card-body table-wrapper" style="padding:0;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama</th>
+                                        <th>Spesialisasi</th>
+                                        <th>HP</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pengajarTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRACKING HAFALAN -->
+                <div class="page" id="page-hafalan">
+                    <div style="margin-bottom:16px;"><button class="btn btn-primary" onclick="openHafalanModal()"><i
+                                class="fas fa-plus"></i> Tambah Hafalan</button></div>
+                    <div class="card">
+                        <div class="card-body table-wrapper" style="padding:0;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Santri</th>
+                                        <th>Surah</th>
+                                        <th>Progress</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hafalanTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JADWAL -->
+                <div class="page" id="page-jadwal">
+                    <div style="margin-bottom:16px;"><button class="btn btn-primary" onclick="openJadwalModal()"><i
+                                class="fas fa-plus"></i> Tambah Jadwal</button></div>
+                    <div class="jadwal-grid" id="jadwalGrid"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL PENDAFTARAN -->
+    <div class="modal-overlay" id="modalDetailDaftar">
+        <div class="modal" style="max-width:600px;">
+            <div class="modal-header">
+                <h3>Detail Pendaftaran</h3><button class="modal-close"
+                    onclick="closeModal('modalDetailDaftar')">&times;</button>
+            </div>
+            <div class="modal-body" id="detailDaftarBody"></div>
+            <div class="modal-footer" id="detailDaftarFooter"></div>
+        </div>
+    </div>
+
+    <!-- MODAL PENGAJAR -->
+    <div class="modal-overlay" id="modalPengajar">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalPengajarTitle">Tambah Pengajar</h3><button class="modal-close"
+                    onclick="closeModal('modalPengajar')">&times;</button>
+            </div>
+            <div class="modal-body"><input type="hidden" id="pengajarId">
+                <div class="form-grid">
+                    <div class="form-group full"><label class="form-label">Nama</label><input type="text"
+                            class="form-input" id="pengajarNama"></div>
+                    <div class="form-group"><label class="form-label">Spesialisasi</label><input type="text"
+                            class="form-input" id="pengajarSpes"></div>
+                    <div class="form-group"><label class="form-label">No. HP</label><input type="text"
+                            class="form-input" id="pengajarHP"></div>
+                    <div class="form-group"><label class="form-label">Status</label><select class="form-select"
+                            id="pengajarStatus">
+                            <option value="Tetap">Tetap</option>
+                            <option value="Tamu">Tamu</option>
+                        </select></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-ghost"
+                    onclick="closeModal('modalPengajar')">Batal</button><button class="btn btn-primary"
+                    onclick="savePengajar()"><i class="fas fa-save"></i> Simpan</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL HAFALAN -->
+    <div class="modal-overlay" id="modalHafalan">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Tambah Hafalan</h3><button class="modal-close" onclick="closeModal('modalHafalan')">&times;</button>
+            </div>
+            <div class="modal-body"><input type="hidden" id="hafalanId">
+                <div class="form-grid">
+                    <div class="form-group"><label class="form-label">Santri</label><select class="form-select"
+                            id="hafalanSantri"></select></div>
+                    <div class="form-group"><label class="form-label">Surah/Juz</label><input type="text"
+                            class="form-input" id="hafalanSurah" placeholder="Juz 30 - An-Nas"></div>
+                    <div class="form-group"><label class="form-label">Progress (%)</label><input type="number"
+                            class="form-input" id="hafalanProgress" min="0" max="100" value="0"></div>
+                    <div class="form-group"><label class="form-label">Status</label><select class="form-select"
+                            id="hafalanStatus">
+                            <option value="Proses">Proses</option>
+                            <option value="Selesai">Selesai</option>
+                        </select></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-ghost"
+                    onclick="closeModal('modalHafalan')">Batal</button><button class="btn btn-primary"
+                    onclick="saveHafalan()"><i class="fas fa-save"></i> Simpan</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL JADWAL -->
+    <div class="modal-overlay" id="modalJadwal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Tambah Jadwal</h3><button class="modal-close" onclick="closeModal('modalJadwal')">&times;</button>
+            </div>
+            <div class="modal-body"><input type="hidden" id="jadwalId">
+                <div class="form-grid">
+                    <div class="form-group"><label class="form-label">Hari</label><select class="form-select"
+                            id="jadwalHari">
+                            <option>Senin</option>
+                            <option>Selasa</option>
+                            <option>Rabu</option>
+                            <option>Kamis</option>
+                            <option>Jumat</option>
+                            <option>Sabtu</option>
+                            <option>Ahad</option>
+                        </select></div>
+                    <div class="form-group"><label class="form-label">Kelas</label><select class="form-select"
+                            id="jadwalKelas">
+                            <option>Semua Kelas</option>
+                            <option>Tahsin Dasar</option>
+                            <option>Tahsin Lanjutan</option>
+                            <option>Tahfidz Juz 30</option>
+                            <option>Tahfidz Juz 29</option>
+                            <option>Tahfidz Juz 28</option>
+                            <option>Tahfidz Juz 1-5</option>
+                        </select></div>
+                    <div class="form-group"><label class="form-label">Waktu Mulai</label><input type="time"
+                            class="form-input" id="jadwalMulai" value="07:00"></div>
+                    <div class="form-group"><label class="form-label">Waktu Selesai</label><input type="time"
+                            class="form-input" id="jadwalSelesai" value="09:00"></div>
+                    <div class="form-group full"><label class="form-label">Kegiatan</label><input type="text"
+                            class="form-input" id="jadwalKegiatan" placeholder="Nama kegiatan"></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-ghost"
+                    onclick="closeModal('modalJadwal')">Batal</button><button class="btn btn-primary"
+                    onclick="saveJadwal()"><i class="fas fa-save"></i> Simpan</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI -->
+    <div class="modal-overlay" id="modalConfirm">
+        <div class="modal" style="max-width:400px;">
+            <div class="modal-header">
+                <h3>Konfirmasi</h3><button class="modal-close" onclick="closeModal('modalConfirm')">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align:center;padding:28px;"><i class="fas fa-exclamation-triangle"
+                    style="font-size:42px;color:var(--danger);margin-bottom:14px;"></i>
+                <p style="font-size:14px;font-weight:600;" id="confirmText"></p>
+            </div>
+            <div class="modal-footer" style="justify-content:center;"><button class="btn btn-ghost"
+                    onclick="closeModal('modalConfirm')">Batal</button><button class="btn btn-danger" id="confirmBtn"><i
+                        class="fas fa-check"></i> Ya</button></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== PARTIKEL =====
+        (function () { const c = document.getElementById('particles'); for (let i = 0; i < 18; i++) { const p = document.createElement('div'); p.className = 'particle'; p.style.left = Math.random() * 100 + '%'; p.style.animationDuration = (8 + Math.random() * 12) + 's'; p.style.animationDelay = (Math.random() * 10) + 's'; p.style.width = p.style.height = (2 + Math.random() * 3) + 'px'; c.appendChild(p); } })();
+
+        // ===== DATA =====
+        function gd(k, d) { const s = localStorage.getItem('rq_' + k); if (s) return JSON.parse(s); localStorage.setItem('rq_' + k, JSON.stringify(d)); return d; }
+        function sd(k, d) { localStorage.setItem('rq_' + k, JSON.stringify(d)); }
+
+        let pendaftaranData = gd('pendaftaran', []);
+        let santriData = gd('santri', [
+            { id: 1, nis: 'RQ-001', nama: 'Muhammad Farhan', jk: 'Laki-laki', ttl: '2010-05-12', alamat: 'Jl. Al-Hikmah No. 15', hp: '081234567001', kelas: 'Tahfidz Juz 30', daftar: '2024-01-15', status: 'Aktif' },
+            { id: 2, nis: 'RQ-002', nama: 'Aisyah Putri', jk: 'Perempuan', ttl: '2011-08-22', alamat: 'Jl. Nurul Iman No. 8', hp: '081234567002', kelas: 'Tahfidz Juz 29', daftar: '2024-01-15', status: 'Aktif' },
+            { id: 3, nis: 'RQ-003', nama: 'Ahmad Zainul', jk: 'Laki-laki', ttl: '2009-11-03', alamat: 'Jl. Al-Mukarramah No. 22', hp: '081234567003', kelas: 'Tahfidz Juz 28', daftar: '2024-02-01', status: 'Aktif' },
+        ]);
+        let pengajarData = gd('pengajar', [
+            { id: 1, nama: 'Ustadz Ahmad Fauzi', spes: 'Tahfidz & Tajwid', hp: '081298765431', status: 'Tetap' },
+            { id: 2, nama: 'Ustadzah Nur Hidayah', spes: 'Tahsin & Makharij', hp: '082345678901', status: 'Tetap' },
+            { id: 3, nama: 'Ustadz Muhammad Rizki', spes: 'Tafseer', hp: '083456789012', status: 'Tamu' },
+        ]);
+        let hafalanData = gd('hafalan', [
+            { id: 1, santriId: 1, surah: 'Juz 30 - An-Nas', progress: 100, status: 'Selesai' },
+            { id: 2, santriId: 1, surah: 'Juz 30 - Al-Falaq', progress: 100, status: 'Selesai' },
+            { id: 3, santriId: 2, surah: 'Juz 29 - Al-Mulk', progress: 65, status: 'Proses' },
+            { id: 4, santriId: 3, surah: 'Juz 28 - Al-Qashash', progress: 40, status: 'Proses' },
+        ]);
+        let jadwalData = gd('jadwal', [
+            { id: 1, hari: 'Senin', mulai: '07:00', selesai: '09:00', kegiatan: 'Halaqah Tahfidz Juz 30', kelas: 'Tahfidz Juz 30' },
+            { id: 2, hari: 'Senin', mulai: '09:30', selesai: '11:00', kegiatan: 'Tahsin Dasar', kelas: 'Tahsin Dasar' },
+            { id: 3, hari: 'Selasa', mulai: '07:00', selesai: '09:00', kegiatan: 'Halaqah Tahfidz Juz 29', kelas: 'Tahfidz Juz 29' },
+            { id: 4, hari: 'Rabu', mulai: '07:00', selesai: '09:00', kegiatan: 'Murajaah Harian', kelas: 'Semua Kelas' },
+            { id: 5, hari: 'Kamis', mulai: '07:00', selesai: '09:00', kegiatan: 'Tahfidz Juz 28', kelas: 'Tahfidz Juz 28' },
+            { id: 6, hari: 'Jumat', mulai: '08:00', selesai: '09:30', kegiatan: 'Talaqqi & Setoran', kelas: 'Semua Kelas' },
+            { id: 7, hari: 'Sabtu', mulai: '07:00', selesai: '10:00', kegiatan: 'Halaqah Akbar', kelas: 'Semua Kelas' },
+        ]);
+
+        function nid(d) { return d.length > 0 ? Math.max(...d.map(x => x.id)) + 1 : 1; }
+        function sb(s) { const m = { 'Aktif': 'badge-green', 'Cuti': 'badge-orange', 'Lulus': 'badge-blue', 'Keluar': 'badge-red', 'Tetap': 'badge-green', 'Tamu': 'badge-blue', 'Menunggu': 'badge-orange', 'Diterima': 'badge-green', 'Ditolak': 'badge-red', 'Proses': 'badge-gold', 'Selesai': 'badge-green' }; return `<span class="badge ${m[s] || 'badge-green'}">${s}</span>`; }
+        function usia(t) { const n = new Date(), b = new Date(t); let u = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) u--; return u; }
+
+        // ===== TOAST & MODAL =====
+        function showToast(m, t = 'success') { const c = document.getElementById('toastContainer'); const ic = { success: 'fa-check-circle', error: 'fa-times-circle', info: 'fa-info-circle' }; const e = document.createElement('div'); e.className = `toast toast-${t}`; e.innerHTML = `<i class="fas ${ic[t]}"></i> ${m}`; c.appendChild(e); setTimeout(() => e.remove(), 3000); }
+        function openModal(id) { document.getElementById(id).classList.add('show'); document.body.style.overflow = 'hidden'; }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); document.body.style.overflow = ''; }
+        document.querySelectorAll('.modal-overlay').forEach(o => { o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); }); });
+
+        // ===== PENDAFTARAN =====
+        function submitPendaftaran() {
+            // Validasi
+            const fields = [
+                { id: 'dNama', err: 'errNama' }, { id: 'dJK', err: 'errJK' }, { id: 'dTempatLahir', err: 'errTempat' },
+                { id: 'dTTL', err: 'errTTL' }, { id: 'dKelas', err: 'errKelas' }, { id: 'dAyah', err: 'errAyah' },
+                { id: 'dIbu', err: 'errIbu' }, { id: 'dHP', err: 'errHP' }, { id: 'dAlamat', err: 'errAlamat' }
+            ];
+            let valid = true;
+            fields.forEach(f => {
+                const el = document.getElementById(f.id);
+                const er = document.getElementById(f.err);
+                if (!el.value.trim()) { el.classList.add('error'); er.classList.add('show'); valid = false; }
+                else { el.classList.remove('error'); er.classList.remove('show'); }
+            });
+            if (!valid) { showToast('Lengkapi semua field yang wajib diisi', 'error'); return; }
+
+            // Cegah double submit
+            document.getElementById('btnDaftar').disabled = true;
+            document.getElementById('btnDaftar').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+
+            // Simulasi delay kirim
+            setTimeout(() => {
+                const noReg = 'RQ-REG-' + String(nid(pendaftaranData)).padStart(3, '0');
+                const d = {
+                    id: nid(pendaftaranData),
+                    noReg: noReg,
+                    nama: document.getElementById('dNama').value.trim(),
+                    jk: document.getElementById('dJK').value,
+                    tempatLahir: document.getElementById('dTempatLahir').value.trim(),
+                    ttl: document.getElementById('dTTL').value,
+                    kelas: document.getElementById('dKelas').value,
+                    pengalaman: document.getElementById('dPengalaman').value,
+                    ayah: document.getElementById('dAyah').value.trim(),
+                    ibu: document.getElementById('dIbu').value.trim(),
+                    hp: document.getElementById('dHP').value.trim(),
+                    pekerjaan: document.getElementById('dPekerjaan').value.trim(),
+                    alamat: document.getElementById('dAlamat').value.trim(),
+                    kesehatan: document.getElementById('dKesehatan').value.trim(),
+                    motivasi: document.getElementById('dMotivasi').value.trim(),
+                    tanggal: new Date().toISOString().split('T')[0],
+                    status: 'Menunggu'
+                };
+                pendaftaranData.push(d);
+                sd('pendaftaran', pendaftaranData);
+
+                document.getElementById('noRegistrasi').textContent = noReg;
+                document.getElementById('daftarForm').style.display = 'none';
+                document.getElementById('daftarSukses').classList.add('show');
+                showToast('Pendaftaran berhasil dikirim!');
+            }, 1200);
+        }
+
+        function resetDaftarForm() {
+            document.getElementById('daftarForm').style.display = 'block';
+            document.getElementById('daftarSukses').classList.remove('show');
+            document.getElementById('btnDaftar').disabled = false;
+            document.getElementById('btnDaftar').innerHTML = '<i class="fas fa-paper-plane"></i> Kirim Pendaftaran';
+            // Reset semua input
+            document.querySelectorAll('#daftarForm .form-input, #daftarForm .form-select, #daftarForm .form-textarea').forEach(el => { el.value = ''; el.classList.remove('error'); });
+            document.querySelectorAll('#daftarForm .form-error').forEach(el => el.classList.remove('show'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Hapus error saat user mengetik
+        document.querySelectorAll('#daftarForm .form-input, #daftarForm .form-select').forEach(el => {
+            el.addEventListener('input', () => {
+                el.classList.remove('error');
+                const errEl = el.parentElement.querySelector('.form-error');
+                if (errEl) errEl.classList.remove('show');
+            });
+        });
+
+        // ===== LOGIN / LOGOUT =====
+        function doLogin() {
+            const u = document.getElementById('loginUser').value;
+            const p = document.getElementById('loginPass').value;
+            if (u === 'admin' && p === 'admin123') {
+                closeModal('modalLogin');
+                document.getElementById('landingScreen').classList.add('hidden');
+                document.getElementById('adminPanel').classList.add('active');
+                navigateTo('dashboard');
+                showToast('Selamat datang, Ustadz Ahmad!');
+            } else { showToast('Username atau password salah', 'error'); }
+        }
+        function doLogout() {
+            document.getElementById('adminPanel').classList.remove('active');
+            document.getElementById('landingScreen').classList.remove('hidden');
+            document.getElementById('loginPass').value = 'admin123';
+            showToast('Berhasil logout', 'info');
+        }
+        function goToLanding() { doLogout(); }
+
+        // ===== NAVIGASI ADMIN =====
+        const pt = { dashboard: ['Dashboard', 'Ringkasan data Rumah Quran'], pendaftaran: ['Pendaftaran Baru', 'Kelola pendaftaran santri baru'], santri: ['Data Santri', 'Data santri terdaftar'], pengajar: ['Data Pengajar', 'Data ustadz/ustadzah'], hafalan: ['Tracking Hafalan', 'Progress hafalan santri'], jadwal: ['Jadwal Pembelajaran', 'Jadwal halaqah'] };
+        function navigateTo(pg) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pg).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const ni = document.querySelector(`.nav-item[data-page="${pg}"]`); if (ni) ni.classList.add('active');
+            if (pt[pg]) { document.getElementById('pageTitle').textContent = pt[pg][0]; document.getElementById('pageSubtitle').textContent = pt[pg][1]; }
+            if (pg === 'dashboard') renderDashboard();
+            if (pg === 'pendaftaran') renderPendaftaran();
+            if (pg === 'santri') renderSantri();
+            if (pg === 'pengajar') renderPengajar();
+            if (pg === 'hafalan') renderHafalan();
+            if (pg === 'jadwal') renderJadwal();
+            document.getElementById('sidebar').classList.remove('open');
+        }
+        document.querySelectorAll('.nav-item').forEach(i => { i.addEventListener('click', () => { if (i.dataset.page) navigateTo(i.dataset.page); }); });
+        document.getElementById('hamburgerBtn').addEventListener('click', () => { document.getElementById('sidebar').classList.toggle('open'); });
+
+        // ===== DASHBOARD =====
+        let chartB = null, chartP = null;
+        function renderDashboard() {
+            const pending = pendaftaranData.filter(d => d.status === 'Menunggu').length;
+            const aktif = santriData.filter(s => s.status === 'Aktif').length;
+            document.getElementById('dashPending').textContent = pending;
+            document.getElementById('dashSantri').textContent = aktif;
+            document.getElementById('dashPengajar').textContent = pengajarData.length;
+            document.getElementById('dashHafalan').textContent = hafalanData.filter(h => h.status === 'Selesai').length;
+            document.getElementById('dashTotalDaftar').textContent = pendaftaranData.length;
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('santriCount').textContent = santriData.length;
+
+            const rd = [...pendaftaranData].sort((a, b) => b.id - a.id).slice(0, 5);
+            document.getElementById('dashRecentDaftar').innerHTML = rd.map(d => `<tr><td><code style="color:var(--accent);font-size:11px;">${d.noReg}</code></td><td style="font-weight:600;">${d.nama}</td><td>${d.kelas}</td><td>${d.tanggal}</td><td>${sb(d.status)}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--fg-muted);">Belum ada pendaftaran</td></tr>';
+
+            // Chart bulanan
+            const c1 = document.getElementById('chartBulanan').getContext('2d');
+            if (chartB) chartB.destroy();
+            chartB = new Chart(c1, { type: 'bar', data: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], datasets: [{ label: 'Pendaftaran', data: [2, 1, 3, 2, 4, 3, 2, 5, 3, 4, 2, 3], backgroundColor: 'rgba(212,168,67,0.6)', borderColor: '#d4a843', borderWidth: 1, borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#7faa90', font: { size: 10 } } }, y: { grid: { color: 'rgba(30,77,52,0.3)' }, ticks: { color: '#7faa90', font: { size: 10 } }, beginAtZero: true } } } });
+
+            // Chart program
+            const c2 = document.getElementById('chartProgram').getContext('2d');
+            if (chartP) chartP.destroy();
+            const pc = {}; pendaftaranData.forEach(d => { pc[d.kelas] = (pc[d.kelas] || 0) + 1; });
+            const cols = ['#2ecc71', '#d4a843', '#3498db', '#e74c3c', '#9b59b6', '#1abc9c'];
+            chartP = new Chart(c2, { type: 'doughnut', data: { labels: Object.keys(pc), datasets: [{ data: Object.values(pc), backgroundColor: cols.slice(0, Object.keys(pc).length), borderColor: '#122b1e', borderWidth: 3 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: '#7faa90', font: { size: 10 }, usePointStyle: true, padding: 12 } } } } });
+        }
+
+        // ===== PENDAFTARAN TABLE =====
+        let daftarFilter = 'Menunggu';
+        function renderPendaftaran(f) {
+            if (f !== undefined) daftarFilter = f;
+            const filtered = daftarFilter === 'semua' ? pendaftaranData : pendaftaranData.filter(d => d.status === daftarFilter);
+            const tb = document.getElementById('pendaftaranTable');
+            if (!filtered.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="fas fa-clipboard-list"></i><p>Tidak ada data</p></div></td></tr>`; return; }
+            tb.innerHTML = filtered.map(d => `<tr>
+        <td><code style="color:var(--accent);font-size:11px;">${d.noReg}</code></td>
+        <td style="font-weight:600;">${d.nama}</td>
+        <td><span class="badge badge-green">${d.kelas}</span></td>
+        <td>${d.ayah}</td>
+        <td>${d.hp}</td>
+        <td>${d.tanggal}</td>
+        <td>${sb(d.status)}</td>
+        <td><div style="display:flex;gap:4px;">
+            <button class="btn-icon" title="Detail" onclick="showDetailDaftar(${d.id})"><i class="fas fa-eye"></i></button>
+            ${d.status === 'Menunggu' ? `<button class="btn-icon" style="color:var(--emerald);border-color:rgba(46,204,113,0.3);" title="Terima" onclick="terimaDaftar(${d.id})"><i class="fas fa-check"></i></button><button class="btn-icon danger" title="Tolak" onclick="tolakDaftar(${d.id})"><i class="fas fa-times"></i></button>` : ''}
+        </div></td>
+    </tr>`).join('');
+        }
+        document.querySelectorAll('[data-filter-d]').forEach(b => { b.addEventListener('click', () => { document.querySelectorAll('[data-filter-d]').forEach(x => x.classList.remove('active')); b.classList.add('active'); renderPendaftaran(b.dataset.filterD); }); });
+
+        function showDetailDaftar(id) {
+            const d = pendaftaranData.find(x => x.id === id); if (!d) return;
+            document.getElementById('detailDaftarBody').innerHTML = `
+        <div style="text-align:center;margin-bottom:20px;">
+            <code style="font-size:16px;color:var(--accent);font-weight:700;padding:8px 20px;background:rgba(212,168,67,0.1);border-radius:var(--radius-sm);">${d.noReg}</code>
+            <div style="margin-top:8px;">${sb(d.status)}</div>
+        </div>
+        <h4 style="font-size:12px;font-weight:700;color:var(--emerald);margin-bottom:10px;">Data Santri</h4>
+        <div class="detail-grid" style="margin-bottom:16px;">
+            <div class="detail-item"><label>Nama</label><span>${d.nama}</span></div>
+            <div class="detail-item"><label>Jenis Kelamin</label><span>${d.jk}</span></div>
+            <div class="detail-item"><label>TTL</label><span>${d.tempatLahir}, ${d.ttl}</span></div>
+            <div class="detail-item"><label>Program</label><span>${d.kelas}</span></div>
+            <div class="detail-item"><label>Pengalaman</label><span>${d.pengalaman}</span></div>
+            <div class="detail-item"><label>Tanggal Daftar</label><span>${d.tanggal}</span></div>
+        </div>
+        <h4 style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:10px;">Data Orang Tua</h4>
+        <div class="detail-grid" style="margin-bottom:16px;">
+            <div class="detail-item"><label>Ayah</label><span>${d.ayah}</span></div>
+            <div class="detail-item"><label>Ibu</label><span>${d.ibu}</span></div>
+            <div class="detail-item"><label>No. HP</label><span>${d.hp}</span></div>
+            <div class="detail-item"><label>Pekerjaan</label><span>${d.pekerjaan || '-'}</span></div>
+        </div>
+        <h4 style="font-size:12px;font-weight:700;color:var(--info);margin-bottom:10px;">Lainnya</h4>
+        <div class="detail-grid">
+            <div class="detail-item" style="grid-column:1/-1;"><label>Alamat</label><span>${d.alamat}</span></div>
+            <div class="detail-item"><label>Kesehatan</label><span>${d.kesehatan || 'Tidak ada catatan'}</span></div>
+            <div class="detail-item"><label>Motivasi</label><span>${d.motivasi || '-'}</span></div>
+        </div>`;
+            document.getElementById('detailDaftarFooter').innerHTML = d.status === 'Menunggu' ?
+                `<button class="btn btn-ghost" onclick="closeModal('modalDetailDaftar')">Tutup</button><button class="btn btn-danger" onclick="tolakDaftar(${d.id});closeModal('modalDetailDaftar');"><i class="fas fa-times"></i> Tolak</button><button class="btn btn-success" onclick="terimaDaftar(${d.id});closeModal('modalDetailDaftar');"><i class="fas fa-check"></i> Terima</button>`
+                : `<button class="btn btn-ghost" onclick="closeModal('modalDetailDaftar')">Tutup</button>`;
+            openModal('modalDetailDaftar');
+        }
+
+        function terimaDaftar(id) {
+            const d = pendaftaranData.find(x => x.id === id); if (!d) return;
+            d.status = 'Diterima';
+            // Buat santri baru
+            const nis = 'RQ-' + String(nid(santriData)).padStart(3, '0');
+            santriData.push({ id: nid(santriData), nis: nis, nama: d.nama, jk: d.jk, ttl: d.ttl, alamat: d.alamat, hp: d.hp, kelas: d.kelas, daftar: d.tanggal, status: 'Aktif' });
+            sd('pendaftaran', pendaftaranData); sd('santri', santriData);
+            showToast(`${d.nama} diterima sebagai santri. NIS: ${nis}`);
+            renderPendaftaran(); renderDashboard();
+        }
+        function tolakDaftar(id) {
+            const d = pendaftaranData.find(x => x.id === id); if (!d) return;
+            d.status = 'Ditolak';
+            sd('pendaftaran', pendaftaranData);
+            showToast(`Pendaftaran ${d.nama} ditolak`, 'info');
+            renderPendaftaran(); renderDashboard();
+        }
+
+        // ===== SANTRI =====
+        let santriFilter = 'semua';
+        function renderSantri(f) {
+            if (f !== undefined) santriFilter = f;
+            const filtered = santriFilter === 'semua' ? santriData : santriData.filter(s => s.status === santriFilter);
+            const tb = document.getElementById('santriTable');
+            if (!filtered.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="fas fa-user-graduate"></i><p>Belum ada data</p></div></td></tr>`; return; }
+            tb.innerHTML = filtered.map((s, i) => `<tr><td>${i + 1}</td><td style="font-weight:600;">${s.nama}</td><td><code style="color:var(--accent);font-size:11px;">${s.nis}</code></td><td>${s.jk === 'Laki-laki' ? '<i class="fas fa-mars" style="color:var(--info)"></i>' : '<i class="fas fa-venus" style="color:#e8a0bf"></i>'} ${s.jk}</td><td><span class="badge badge-green">${s.kelas}</span></td><td>${usia(s.ttl)} thn</td><td>${sb(s.status)}</td><td><button class="btn-icon danger" title="Hapus" onclick="confirmDel('santri',${s.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+            document.getElementById('santriCount').textContent = santriData.length;
+        }
+        document.querySelectorAll('[data-filter-s]').forEach(b => { b.addEventListener('click', () => { document.querySelectorAll('[data-filter-s]').forEach(x => x.classList.remove('active')); b.classList.add('active'); renderSantri(b.dataset.filterS); }); });
+
+        // ===== PENGAJAR =====
+        function renderPengajar() {
+            const tb = document.getElementById('pengajarTable');
+            if (!pengajarData.length) { tb.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fas fa-chalkboard-teacher"></i><p>Belum ada data</p></div></td></tr>`; return; }
+            tb.innerHTML = pengajarData.map((p, i) => `<tr><td>${i + 1}</td><td style="font-weight:600;">${p.nama}</td><td><span class="badge badge-gold">${p.spes || '-'}</span></td><td>${p.hp || '-'}</td><td>${sb(p.status)}</td><td><div style="display:flex;gap:4px;"><button class="btn-icon" title="Edit" onclick="editPengajar(${p.id})"><i class="fas fa-pen"></i></button><button class="btn-icon danger" title="Hapus" onclick="confirmDel('pengajar',${p.id})"><i class="fas fa-trash"></i></button></div></td></tr>`).join('');
+        }
+        function openPengajarModal(d = null) { document.getElementById('modalPengajarTitle').textContent = d ? 'Edit Pengajar' : 'Tambah Pengajar'; document.getElementById('pengajarId').value = d ? d.id : ''; document.getElementById('pengajarNama').value = d ? d.nama : ''; document.getElementById('pengajarSpes').value = d ? d.spes : ''; document.getElementById('pengajarHP').value = d ? d.hp : ''; document.getElementById('pengajarStatus').value = d ? d.status : 'Tetap'; openModal('modalPengajar'); }
+        function editPengajar(id) { const p = pengajarData.find(d => d.id === id); if (p) openPengajarModal(p); }
+        function savePengajar() { const id = document.getElementById('pengajarId').value; const d = { nama: document.getElementById('pengajarNama').value.trim(), spes: document.getElementById('pengajarSpes').value.trim(), hp: document.getElementById('pengajarHP').value.trim(), status: document.getElementById('pengajarStatus').value }; if (!d.nama) { showToast('Isi nama pengajar', 'error'); return; } if (id) { const i = pengajarData.findIndex(p => p.id === parseInt(id)); if (i !== -1) { pengajarData[i] = { ...pengajarData[i], ...d }; showToast('Pengajar diperbarui'); } } else { d.id = nid(pengajarData); pengajarData.push(d); showToast('Pengajar ditambahkan'); } sd('pengajar', pengajarData); closeModal('modalPengajar'); renderPengajar(); }
+
+        // ===== HAFALAN =====
+        function renderHafalan() {
+            const tb = document.getElementById('hafalanTable');
+            if (!hafalanData.length) { tb.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fas fa-book-quran"></i><p>Belum ada data</p></div></td></tr>`; return; }
+            tb.innerHTML = hafalanData.map((h, i) => { const s = santriData.find(x => x.id === h.santriId); return `<tr><td>${i + 1}</td><td style="font-weight:600;">${s ? s.nama : '-'}</td><td>${h.surah}</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="progress-bar-bg" style="width:100px;"><div class="progress-bar-fill" style="width:${h.progress}%"></div></div><span style="font-size:11px;font-weight:600;">${h.progress}%</span></div></td><td>${sb(h.status)}</td><td><button class="btn-icon danger" onclick="confirmDel('hafalan',${h.id})"><i class="fas fa-trash"></i></button></td></tr>`; }).join('');
+        }
+        function openHafalanModal() { document.getElementById('hafalanId').value = ''; document.getElementById('hafalanSurah').value = ''; document.getElementById('hafalanProgress').value = '0'; document.getElementById('hafalanStatus').value = 'Proses'; document.getElementById('hafalanSantri').innerHTML = santriData.filter(s => s.status === 'Aktif').map(s => `<option value="${s.id}">${s.nama} (${s.nis})</option>`).join(''); openModal('modalHafalan'); }
+        function saveHafalan() { const d = { santriId: parseInt(document.getElementById('hafalanSantri').value), surah: document.getElementById('hafalanSurah').value.trim(), progress: parseInt(document.getElementById('hafalanProgress').value) || 0, status: document.getElementById('hafalanStatus').value }; if (!d.surah) { showToast('Isi surah/juz', 'error'); return; } d.id = nid(hafalanData); hafalanData.push(d); sd('hafalan', hafalanData); closeModal('modalHafalan'); renderHafalan(); showToast('Hafalan ditambahkan'); }
+
+        // ===== JADWAL =====
+        function renderJadwal() {
+            const g = document.getElementById('jadwalGrid');
+            if (!jadwalData.length) { g.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-calendar-alt"></i><p>Belum ada jadwal</p></div>`; return; }
+            const hc = { 'Senin': '#2ecc71', 'Selasa': '#3498db', 'Rabu': '#d4a843', 'Kamis': '#e74c3c', 'Jumat': '#9b59b6', 'Sabtu': '#1abc9c', 'Ahad': '#f39c12' };
+            g.innerHTML = jadwalData.map(j => `<div class="jadwal-card" style="border-left:3px solid ${hc[j.hari] || '#2ecc71'};"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="jadwal-time"><i class="fas fa-clock"></i> ${j.mulai} - ${j.selesai}</span><button class="btn-icon danger" style="width:26px;height:26px;font-size:10px;" onclick="confirmDel('jadwal',${j.id})"><i class="fas fa-trash"></i></button></div><div class="jadwal-title">${j.kegiatan}</div><div class="jadwal-meta"><span><i class="fas fa-calendar-day"></i> ${j.hari}</span><span><i class="fas fa-users"></i> ${j.kelas}</span></div></div>`).join('');
+        }
+        function openJadwalModal() { document.getElementById('jadwalId').value = ''; document.getElementById('jadwalHari').value = 'Senin'; document.getElementById('jadwalKelas').value = 'Semua Kelas'; document.getElementById('jadwalMulai').value = '07:00'; document.getElementById('jadwalSelesai').value = '09:00'; document.getElementById('jadwalKegiatan').value = ''; openModal('modalJadwal'); }
+        function saveJadwal() { const d = { hari: document.getElementById('jadwalHari').value, kelas: document.getElementById('jadwalKelas').value, mulai: document.getElementById('jadwalMulai').value, selesai: document.getElementById('jadwalSelesai').value, kegiatan: document.getElementById('jadwalKegiatan').value.trim() }; if (!d.kegiatan) { showToast('Isi nama kegiatan', 'error'); return; } d.id = nid(jadwalData); jadwalData.push(d); sd('jadwal', jadwalData); closeModal('modalJadwal'); renderJadwal(); showToast('Jadwal ditambahkan'); }
+
+        // ===== HAPUS =====
+        function confirmDel(type, id) {
+            const names = { santri: 'santri', pengajar: 'pengajar', hafalan: 'hafalan', jadwal: 'jadwal' };
+            document.getElementById('confirmText').textContent = `Hapus data ${names[type]} ini?`;
+            openModal('modalConfirm');
+            document.getElementById('confirmBtn').onclick = function () {
+                if (type === 'santri') { santriData = santriData.filter(d => d.id !== id); sd('santri', santriData); renderSantri(); }
+                if (type === 'pengajar') { pengajarData = pengajarData.filter(d => d.id !== id); sd('pengajar', pengajarData); renderPengajar(); }
+                if (type === 'hafalan') { hafalanData = hafalanData.filter(d => d.id !== id); sd('hafalan', hafalanData); renderHafalan(); }
+                if (type === 'jadwal') { jadwalData = jadwalData.filter(d => d.id !== id); sd('jadwal', jadwalData); renderJadwal(); }
+                closeModal('modalConfirm'); showToast(`Data ${names[type]} dihapus`);
+            };
+        }
+    </script>
+</body>
+
+</html>
